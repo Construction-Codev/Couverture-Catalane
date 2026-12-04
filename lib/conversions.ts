@@ -1,7 +1,5 @@
 import { track } from "@vercel/analytics";
 
-import { hasAdsConsent } from "@/lib/consent";
-
 /*
  * Actions de conversion Google Ads. Le compte Couverture Catalane utilise
  * le suivi des conversions du compte administrateur Codev (AW-18366446985) :
@@ -34,9 +32,10 @@ declare global {
 }
 
 function sendAdsConversion(params: Record<string, unknown>) {
-  // Conversion envoyée seulement si les cookies publicitaires sont
-  // acceptés et la balise Google Ads chargée.
-  if (!hasAdsConsent() || !window.gtag) return false;
+  // Mode de consentement avancé : la conversion part dès que la balise est
+  // chargée. Sans accord aux cookies publicitaires, gtag l'envoie sans cookie
+  // (Google la modélise) ; aucune donnée saisie n'est jamais transmise.
+  if (!window.gtag) return false;
 
   window.gtag("event", "conversion", params);
   return true;

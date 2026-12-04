@@ -1,7 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import {
   type ConsentValue,
@@ -27,11 +27,13 @@ const GRANTED = {
 } as const;
 
 /**
- * Prépare la file gtag avec le Consent Mode v2 : refus par défaut, puis
- * accord explicite. Exécuté une seule fois, juste avant le chargement
- * de gtag.js (qui traite ensuite la file dans l'ordre).
+ * Prépare la file gtag avec le Consent Mode v2 en mode avancé : refus par
+ * défaut, puis accord seulement s'il est enregistré. Exécuté une seule fois,
+ * juste avant le chargement de gtag.js (qui traite ensuite la file dans l'ordre).
+ * Sans accord, Google Ads ne lit ni ne dépose aucun cookie et ne reçoit que des
+ * signaux sans cookie, qui lui servent à modéliser les conversions.
  */
-function initGtag() {
+function initGtag(granted: boolean) {
   if (window.gtag) return;
 
   window.dataLayer = window.dataLayer || [];
@@ -43,16 +45,25 @@ function initGtag() {
 
   window.gtag("consent", "default", DENIED);
   window.gtag("set", "ads_data_redaction", true);
-  window.gtag("consent", "update", GRANTED);
+  // Sans cookie, le gclid reste dans les liens internes jusqu'à la conversion.
+  window.gtag("set", "url_passthrough", true);
+  if (granted) window.gtag("consent", "update", GRANTED);
   window.gtag("js", new Date());
   // Les deux comptes Google Ads partagent la même balise gtag.js.
   for (const id of GOOGLE_ADS_IDS) {
     window.gtag("config", id);
   }
-  // GA4 partage la même balise ; pages vues envoyées par GA4PageViews (navigation Next.js).
-  if (GA4_MEASUREMENT_ID) {
-    window.gtag("config", GA4_MEASUREMENT_ID, { send_page_view: false });
-  }
+  // GA4 (mesure d'audience) seulement après accord : voir configureGA4.
+  if (granted) configureGA4();
+}
+
+let ga4Configured = false;
+
+/** GA4 partage la même balise ; pages vues envoyées par GA4PageViews (navigation Next.js). */
+function configureGA4() {
+  if (ga4Configured || !GA4_MEASUREMENT_ID || !window.gtag) return;
+  window.gtag("config", GA4_MEASUREMENT_ID, { send_page_view: false });
+  ga4Configured = true;
 }
 
 /** Supprime les cookies Google Analytics (_ga, _ga_*) lors d'un retrait du consentement. */
@@ -73,23 +84,22 @@ function clearAnalyticsCookies() {
 }
 
 /*
- * Balise Google Ads (gtag.js) : chargée uniquement après acceptation
- * des cookies, une seule fois par visite. Aucune conversion n'est
- * déclenchée au chargement des pages.
+ * Balise Google Ads (gtag.js) en mode de consentement avancé : chargée dès
+ * l'arrivée, une seule fois par visite, avec les consentements « refusé »
+ * tant que le visiteur n'a pas accepté. Aucune conversion n'est déclenchée
+ * au chargement des pages.
  */
 export default function GoogleAdsTag() {
-  const [load, setLoad] = useState(false);
-
   useEffect(() => {
     const apply = (value: ConsentValue | null) => {
       if (value === "granted") {
         if (window.gtag) {
           window.gtag("consent", "update", GRANTED);
+          configureGA4();
         } else {
-          initGtag();
+          initGtag(true);
         }
         setGA4Active(true);
-        setLoad(true);
         return;
       }
 
@@ -104,12 +114,14 @@ export default function GoogleAdsTag() {
     };
 
     const stored = readConsent();
-    if (stored === "granted") apply(stored);
+    if (stored === "granted") {
+      apply(stored);
+    } else {
+      initGtag(false);
+    }
 
     return onConsentChange(apply);
   }, []);
-
-  if (!load) return null;
 
   return (
     <Script

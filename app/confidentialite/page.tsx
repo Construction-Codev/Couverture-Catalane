@@ -98,7 +98,7 @@ const sections = [
     content: (
       <>
         <p>
-          Avec votre accord uniquement, le site utilise la balise Google Ads
+          Le site utilise la balise Google Ads
           (Google Ireland Limited) pour mesurer l&apos;efficacité des
           annonces : clics sur le numéro de téléphone et demandes de devis
           envoyées depuis le formulaire. Elle peut déposer des cookies
@@ -107,9 +107,14 @@ const sections = [
           n&apos;est transmise à Google.
         </p>
         <p className="mt-3">
-          Tant que vous n&apos;avez pas accepté, la balise Google Ads
-          n&apos;est pas chargée et aucun cookie publicitaire n&apos;est
-          déposé. Refuser n&apos;empêche pas d&apos;utiliser le site, de nous
+          Tant que vous n&apos;avez pas accepté, aucun cookie publicitaire
+          n&apos;est déposé ni lu. La balise Google Ads est toutefois chargée
+          en mode de consentement avancé : elle n&apos;envoie alors à Google
+          que des signaux techniques sans cookie ni identifiant publicitaire
+          (par exemple qu&apos;un appel ou une demande de devis a eu lieu),
+          utilisés de façon agrégée pour estimer l&apos;efficacité des
+          annonces. Google Analytics n&apos;est utilisé qu&apos;avec votre
+          accord. Refuser n&apos;empêche pas d&apos;utiliser le site, de nous
           appeler ou de demander un devis.
         </p>
         <p className="mt-3">
