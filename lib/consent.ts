@@ -4,7 +4,8 @@
  * - Le choix est conservé 6 mois dans le navigateur (localStorage),
  *   puis redemandé, conformément aux recommandations de la CNIL.
  * - Tant qu'aucun choix « accepté » n'est enregistré, la balise Google Ads
- *   n'est pas chargée du tout : aucune requête publicitaire, aucun cookie.
+ *   fonctionne en mode de consentement avancé : aucun cookie lu ni déposé,
+ *   seulement des signaux sans cookie (conversions modélisées par Google).
  * - Vercel Analytics et Speed Insights fonctionnent sans cookie et ne
  *   dépendent pas de ce choix.
  */
