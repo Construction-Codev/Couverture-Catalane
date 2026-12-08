@@ -1,6 +1,10 @@
 import type { MetadataRoute } from "next";
 import { articles } from "@/data/articles";
-import realisations from "@/data/realisations.json";
+import realisationsData from "@/data/realisations.json";
+import { isIndexable } from "@/lib/realisations";
+import type { Realisation } from "@/types/realisation";
+
+const realisations = (realisationsData as Realisation[]).filter(isIndexable);
 
 import { SITE_URL as BASE_URL } from "@/lib/seo";
 

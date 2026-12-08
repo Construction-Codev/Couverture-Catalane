@@ -15,6 +15,7 @@ import {
 import { articles } from "@/data/articles";
 import realisationsData from "@/data/realisations.json";
 import { articlesByService, services } from "@/lib/maillage";
+import { isIndexable } from "@/lib/realisations";
 import type {
   Realisation,
   RealisationCategory,
@@ -66,6 +67,12 @@ export async function generateMetadata({
     alternates: {
       canonical: `/realisations/${project.slug}`,
     },
+    // Fiche sans photo = contenu trop mince : on la garde accessible aux
+    // visiteurs mais hors de l'index Google tant qu'aucune photo n'est
+    // renseignée, pour concentrer l'exploration sur les pages services.
+    ...(isIndexable(project)
+      ? {}
+      : { robots: { index: false, follow: true } }),
     openGraph: pageOpenGraph({
       title: `${project.title} ${inCity(project.city)} | Couverture Catalane`,
       description,
