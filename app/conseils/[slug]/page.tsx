@@ -14,6 +14,7 @@ import Breadcrumb from "@/components/Breadcrumb";
 import JsonLd from "@/components/JsonLd";
 import { TrackedPhone, TrackedQuote } from "@/components/TrackedCTA";
 import { articles } from "@/data/articles";
+import { absoluteImage, remoteArticle } from "@/lib/codev-os";
 import {
   DEFAULT_OG_IMAGE,
   PHONE_DISPLAY,
@@ -28,7 +29,13 @@ type Props = {
   }>;
 };
 
-export const dynamicParams = false;
+// Les articles de l'Agent Blog (CODE-V OS) sont rendus à la demande puis gardés 15 minutes.
+export const revalidate = 900;
+
+/** Article du site, sinon article publié par l'Agent Blog (CODE-V OS). */
+async function findArticle(slug: string) {
+  return articles.find((item) => item.slug === slug) ?? (await remoteArticle(slug));
+}
 
 export function generateStaticParams() {
   return articles.map((article) => ({
@@ -41,9 +48,7 @@ export async function generateMetadata({
 }: Props): Promise<Metadata> {
   const { slug } = await params;
 
-  const article = articles.find(
-    (item) => item.slug === slug
-  );
+  const article = await findArticle(slug);
 
   if (!article) {
     return {};
@@ -88,9 +93,7 @@ export default async function ArticlePage({
 }: Props) {
   const { slug } = await params;
 
-  const article = articles.find(
-    (item) => item.slug === slug
-  );
+  const article = await findArticle(slug);
 
   if (!article) {
     notFound();
@@ -128,7 +131,7 @@ export default async function ArticlePage({
       url: SITE_URL,
     },
 
-    image: `${SITE_URL}${article.image ?? DEFAULT_OG_IMAGE.url}`,
+    image: absoluteImage(article.image ?? DEFAULT_OG_IMAGE.url, SITE_URL),
     inLanguage: "fr-FR",
   };
 

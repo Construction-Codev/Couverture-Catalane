@@ -10,7 +10,8 @@ import {
 } from "lucide-react";
 
 import Breadcrumb from "@/components/Breadcrumb";
-import { articles } from "@/data/articles";
+import { articles as localArticles } from "@/data/articles";
+import { remoteArticles } from "@/lib/codev-os";
 
 export const metadata: Metadata = {
   title: "Conseils toiture à Perpignan",
@@ -27,7 +28,16 @@ export const metadata: Metadata = {
   }),
 };
 
-export default function ConseilsPage() {
+// Les articles de l'Agent Blog (CODE-V OS) sont relus toutes les 15 minutes.
+export const revalidate = 900;
+
+export default async function ConseilsPage() {
+  // Articles de l'Agent Blog d'abord (les plus récents), puis les articles du site.
+  const remote = (await remoteArticles()).filter(
+    (article) => !localArticles.some((local) => local.slug === article.slug)
+  );
+  const articles = [...remote, ...localArticles];
+
   return (
     <main className="bg-white">
       {/* HERO */}
