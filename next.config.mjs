@@ -57,10 +57,21 @@ const nextConfig = {
     // Les photos du dossier public changent rarement : on garde
     // les versions optimisées en cache 31 jours.
     minimumCacheTTL: 2678400,
+    // Photos des articles de l'Agent Blog (CODE-V OS), hébergées sur son stockage public.
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "lehlbcnpufkllcykvtlg.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
+    ],
   },
 
   async redirects() {
     return [
+      // CODE-V OS peut annoncer les articles de l'Agent Blog sous /blog : le blog du site est /conseils.
+      { source: "/blog", destination: "/conseils", permanent: true },
+      { source: "/blog/:slug", destination: "/conseils/:slug", permanent: true },
       ...convertedImages.map((name) => ({
         source: `/${name}.png`,
         destination: `/${name}.jpg`,
